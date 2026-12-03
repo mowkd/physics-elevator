@@ -96,7 +96,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
 </style>
 </head>
 <body>
-<div class="topbar"><div class="wrap nav"><div class="brand">The Fourth <span>Hole</span> ✦</div><nav class="navlinks"><a href="#worlds">العوالم</a><a href="#universe-explorer">استكشف الكون</a><a href="#news">الأخبار</a><a href="#articles">المقالات</a><a href="#lab-tools">المختبر</a><a href="#contribute">انشر بحثك</a><a href="#dashboard">الإحصائيات</a></nav><div class="toolbar"><input aria-label="بحث شامل" id="globalSearch" placeholder="ابحث في المكتبة…" type="search"/><button class="mini-btn" id="themeSwitch" title="تبديل المظهر" type="button">☀ / ☾</button><button class="mini-btn" id="languageSwitch" title="تبديل اللغة" type="button">EN</button><button class="btn secondary" id="loginOpen" type="button">تسجيل الدخول</button></div></div></div>
+<div class="topbar"><div class="wrap nav"><div class="brand">The Fourth <span>Hole</span> ✦</div><nav class="navlinks"><a href="#worlds">العوالم</a><a href="#universe-explorer">استكشف الكون</a><a href="#news">الأخبار</a><a href="#articles">المقالات</a><a href="#lab-tools">المختبر</a><a href="#contribute">انشر بحثك</a><a href="#dashboard">الإحصائيات</a><a href="#ownerPanel" id="ownerNav" hidden>لوحة المالك</a></nav><div class="toolbar"><input aria-label="بحث شامل" id="globalSearch" placeholder="ابحث في المكتبة…" type="search"/><button class="mini-btn" id="themeSwitch" title="تبديل المظهر" type="button">☀ / ☾</button><button class="mini-btn" id="languageSwitch" title="تبديل اللغة" type="button">EN</button><button class="btn secondary" id="loginOpen" type="button">تسجيل الدخول</button></div></div></div>
 <header class="hero"><div class="wrap"><div class="hero-content">
 <div class="eyebrow">رحلة لا تنتهي من الذرة إلى المجرّة</div>
 <h1>اكتشف أسرار<br/>الكون اللامتناهي</h1>
@@ -221,6 +221,12 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-s
 <div class="feature-grid"><article class="feature-card"><h3>المرحلة 1 · الواجهة</h3><p>الأقسام، البحث المحلي، الأدوات الأساسية، المسودات، المفضلة، المظهر اليومي والليلي.</p><span class="pill">واجهة تجريبية</span></article><article class="feature-card"><h3>المرحلة 2 · Supabase</h3><p>تسجيل Google وFacebook، ملفات الأعضاء، المساهمات، التعليقات، المفضلة المتزامنة، RLS.</p><span class="pill">يتطلب إعداد المشروع</span></article><article class="feature-card"><h3>المرحلة 4 · الإدارة والنشر</h3><p>مراجعة علمية، لوحة المشرفين، إحصائيات موحدة، إعلانات مرخصة، اختبارات الأمان والسرعة.</p><span class="pill">يتطلب قاعدة بيانات واختبارًا</span></article></div>
 </section>
 </main>
+
+<section class="feature-section" id="ownerPanel" hidden>
+ <div class="feature-head"><div><div class="tag">صلاحيات المالك</div><h2>لوحة المالك</h2><p>مراجعة المشاركات وإدارة صلاحيات الأعضاء. تظهر لحساب المالك فقط.</p></div><button class="tool-btn" id="ownerRefresh" type="button">تحديث البيانات</button></div>
+ <div class="feature-card"><h3>المشاركات بانتظار المراجعة</h3><p class="muted" id="ownerStatus" aria-live="polite">جارٍ التحقق من صلاحيات المالك…</p><div id="ownerPendingList"></div></div>
+ <div class="feature-card" style="margin-top:16px"><h3>إدارة عضو</h3><p class="muted">أدخل معرّف حساب العضو (User ID) لتنفيذ الإجراء.</p><div class="field"><label for="ownerTargetUser">معرّف العضو</label><input id="ownerTargetUser" placeholder="UUID" autocomplete="off"></div><div class="field"><label for="ownerBanReason">سبب الحظر (اختياري)</label><input id="ownerBanReason" maxlength="300" placeholder="سبب الإجراء"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="tool-btn" id="ownerBan" type="button">حظر العضو</button><button class="tool-btn" id="ownerUnban" type="button">إلغاء الحظر</button><button class="tool-btn" id="ownerMakeAdmin" type="button">منح صلاحية مشرف</button><button class="tool-btn" id="ownerRemoveAdmin" type="button">إزالة صلاحية المشرف</button></div></div>
+</section>
 <footer><div class="wrap">The Fourth Hole · A place to explore physics and the universe. الأخبار مرتبطة بمصادرها الأصلية، والمقال المثبّت دراسة تعليمية لا يُعرض كحقيقة علمية مثبتة.</div></footer>
 <div aria-labelledby="loginTitle" aria-modal="true" class="login-modal" id="loginModal" role="dialog">
   <div class="login-card">
@@ -414,7 +420,7 @@ document.getElementById('commentAdd').addEventListener('click',()=>{const text=d
  $('convertUnit')?.addEventListener('click',()=>{const v=Number($('unitValue').value),type=$('unitType').value;const f={'km-m':[x=>x*1000,'m'],'m-km':[x=>x/1000,'km'],'h-s':[x=>x*3600,'s'],'s-h':[x=>x/3600,'h'],'c-k':[x=>x+273.15,'K'],'k-c':[x=>x-273.15,'°C']};$('unitResult').textContent=Number.isFinite(v)?`${f[type][0](v)} ${f[type][1]}`:'أدخل قيمة صحيحة.'});
  $('calcForce')?.addEventListener('click',()=>{const m=Number($('massVal').value),a=Number($('accVal').value);$('forceResult').textContent=Number.isFinite(m*a)&&m>=0?`القوة = ${m*a} N`:'تحقق من الكتلة والتسارع.'});
  function fall(){const t=Number($('fallTime').value),g=9.81,d=.5*g*t*t,v=g*t;if($('fallTimeLabel'))$('fallTimeLabel').textContent=t.toFixed(1);if($('fallProgress'))$('fallProgress').style.width=(t/10*100)+'%';if($('fallResult'))$('fallResult').textContent=`بعد ${t.toFixed(1)} s: المسافة ≈ ${d.toFixed(2)} m، السرعة ≈ ${v.toFixed(2)} m/s (مع إهمال مقاومة الهواء).`};$('fallTime')?.addEventListener('input',fall);fall();
- $('submissionForm')?.addEventListener('submit',e=>{e.preventDefault();const item={title:$('submissionTitle').value.trim(),type:$('submissionType').value,author:$('submissionAuthor').value.trim(),body:$('submissionText').value.trim(),refs:$('submissionRefs').value.trim(),status:'مسودة محلية',createdAt:new Date().toISOString()};if(!item.title||!item.body)return;const all=safeGet(subKey,[]);all.push(item);safeSet(subKey,all);$('submissionForm').reset();$('submissionStatus').textContent='حُفظت المسودة على هذا الجهاز. لم تُرسل إلى مراجعين أو تُنشر للعامة.';refreshMember();});
+ $('submissionForm')?.addEventListener('submit',async e=>{e.preventDefault();const title=$('submissionTitle').value.trim(),type=$('submissionType').value,author=$('submissionAuthor').value.trim(),body=$('submissionText').value.trim(),refs=$('submissionRefs').value.trim();if(!title||!body)return;if(typeof currentUser==='undefined'||!currentUser){$('submissionStatus').textContent='سجّل الدخول أولًا لإرسال المشاركة للمراجعة.';$('loginModal')?.classList.add('show');return;}const content='نوع المشاركة: '+type+'\nاسم الكاتب: '+(author||'غير محدد')+'\n\n'+body+(refs?'\n\nالمراجع: '+refs:'');$('submissionStatus').textContent='جارٍ إرسال المشاركة…';const {error}=await alkawnDB.from('articles').insert({author_id:currentUser.id,title,content,status:'pending'});if(error){$('submissionStatus').textContent='تعذّر الإرسال: '+error.message;return;}$('submissionForm').reset();$('submissionStatus').textContent='تم إرسال مشاركتك بنجاح، وهي الآن بانتظار مراجعة المالك ولن تُنشر قبل الموافقة.';});
  $('openLoginFromProfile')?.addEventListener('click',()=>$('loginModal')?.classList.add('show'));
  const facts=[['الضوء له سرعة محدودة','تبلغ سرعة الضوء في الفراغ 299,792,458 مترًا في الثانية؛ لذلك نرى الأجرام البعيدة كما كانت في الماضي.'],['الفضاء ليس فارغًا تمامًا','توجد في الفضاء جسيمات وحقول وإشعاعات، حتى في المناطق ذات الكثافة المنخفضة جدًا.'],['الموجات الثقالية','تنتج عن تسارع كتل هائلة، وقد رُصدت مباشرة لأول مرة عام 2015.'],['الطيف يكشف تركيب النجوم','يمكن تحليل ضوء النجم لمعرفة عناصره ودرجة حرارته وحركته.']];const day=Math.floor(Date.now()/86400000)%facts.length;if($('dailyFactTitle'))$('dailyFactTitle').textContent=facts[day][0];if($('dailyFactText'))$('dailyFactText').textContent=facts[day][1];
 })();
@@ -776,6 +782,7 @@ async function loadMessages() {
 async function updateAuth() {
   const {data} = await alkawnDB.auth.getUser();
   currentUser = data.user;
+  window.dispatchEvent(new Event('alkawn-auth-ready'));
   $('auth').hidden = !!currentUser;
   $('chat').hidden = !currentUser;
   $('status').textContent = currentUser ? 'تم تسجيل الدخول.' : 'يرجى تسجيل الدخول أو إنشاء حساب.';
@@ -828,5 +835,46 @@ alkawnDB.channel('public-chat')
   ).subscribe();
 
 updateAuth();
+</script>
+
+<script>
+(() => {
+ const OWNER_ID='04a7c557-aae7-4e3a-9001-c4673c808335';
+ const el=id=>document.getElementById(id);
+ const say=t=>{if(el('ownerStatus'))el('ownerStatus').textContent=t;};
+ const safeText=(tag,value)=>{const n=document.createElement(tag);n.textContent=value??'';return n;};
+ async function refreshOwner(){
+  if(typeof currentUser==='undefined'||!currentUser||currentUser.id!==OWNER_ID){el('ownerPanel').hidden=true;el('ownerNav').hidden=true;return;}
+  el('ownerPanel').hidden=false;el('ownerNav').hidden=false;say('جارٍ تحميل المشاركات…');
+  const {data,error}=await alkawnDB.from('articles').select('id,title,content,author_id,created_at,status').eq('status','pending').order('created_at',{ascending:true});
+  if(error){say('تعذّر تحميل المشاركات: '+error.message);return;}
+  const list=el('ownerPendingList');list.replaceChildren();
+  if(!data?.length){say('لا توجد مشاركات معلّقة حاليًا.');return;}
+  say('عدد المشاركات المعلّقة: '+data.length);
+  data.forEach(a=>{
+   const card=document.createElement('article');card.className='feature-card';card.style.margin='12px 0';
+   const h=safeText('h3',a.title||'مشاركة بلا عنوان');const meta=safeText('p','الكاتب: '+(a.author_id||'غير معروف')+' · '+(a.created_at?new Date(a.created_at).toLocaleString():''));
+   const body=safeText('p',a.content||'');body.style.whiteSpace='pre-wrap';body.style.maxHeight='260px';body.style.overflow='auto';
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+   const approve=document.createElement('button');approve.className='tool-btn';approve.type='button';approve.textContent='موافقة ونشر';approve.onclick=()=>review(a.id,'approve','');
+   const reject=document.createElement('button');reject.className='tool-btn';reject.type='button';reject.textContent='رفض المشاركة';reject.onclick=()=>{const reason=prompt('اكتب سبب الرفض ليظهر لصاحب المشاركة:');if(reason===null)return;if(!reason.trim()){say('اكتب سبب الرفض قبل المتابعة.');return;}review(a.id,'reject',reason.trim());};
+   actions.append(approve,reject);card.append(h,meta,body,actions);list.append(card);
+  });
+ }
+ async function review(id,decision,message){
+  say('جارٍ تنفيذ المراجعة…');
+  const {error}=await alkawnDB.rpc('owner_review_article',{p_article_id:id,p_decision:decision,p_rejection_message:message||null});
+  if(error){say('فشلت العملية: '+error.message);return;}
+  say(decision==='approve'?'تمت الموافقة على المشاركة.':'تم رفض المشاركة وإرسال سبب الرفض إلى سجلها.');await refreshOwner();
+ }
+ async function userAction(kind){
+  const target=el('ownerTargetUser').value.trim();if(!target){say('أدخل معرّف العضو أولًا.');return;}
+  let result;if(kind==='ban'||kind==='unban')result=await alkawnDB.rpc('owner_set_user_ban',{target_user_id:target,should_ban:kind==='ban',ban_reason:el('ownerBanReason').value.trim()||null});
+  else result=await alkawnDB.rpc('owner_set_user_role',{target_user_id:target,new_role:kind==='admin'?'admin':'user'});
+  if(result.error){say('تعذّر تنفيذ الإجراء: '+result.error.message);return;}say('تم تنفيذ الإجراء بنجاح.');
+ }
+ el('ownerRefresh')?.addEventListener('click',refreshOwner);el('ownerBan')?.addEventListener('click',()=>userAction('ban'));el('ownerUnban')?.addEventListener('click',()=>userAction('unban'));el('ownerMakeAdmin')?.addEventListener('click',()=>userAction('admin'));el('ownerRemoveAdmin')?.addEventListener('click',()=>userAction('user'));
+ window.addEventListener('alkawn-auth-ready',refreshOwner);setTimeout(refreshOwner,900);
+})();
 </script>
 </body></html>
