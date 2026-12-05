@@ -764,10 +764,10 @@ const alkawnDB = window.supabase.createClient(
   'sb_publishable_Oxw6ZkknvqbjOLt__YtpYQ_1iHnFrF3'
 );
 
+
 const $ = id => document.getElementById(id);
 let currentUser = null;
 
-async function 
 async function loadMessages() {
   const { data, error } = await alkawnDB
     .from('chat_messages')
@@ -788,29 +788,11 @@ async function loadMessages() {
     const p = document.createElement('p');
 
     if (m.message_type === 'article_approved') {
-      p.style.cssText = `
-        background:rgba(34,197,94,.15);
-        border:1px solid #22c55e;
-        color:#22c55e;
-        padding:12px;
-        border-radius:12px;
-        text-align:center;
-        margin:8px 0;
-      `;
+      p.style.cssText = 'background:rgba(34,197,94,.15);border:1px solid #22c55e;color:#22c55e;padding:12px;border-radius:12px;text-align:center;margin:8px 0;';
       p.textContent = '✅ ' + m.content;
-
     } else if (m.message_type === 'article_rejected') {
-      p.style.cssText = `
-        background:rgba(239,68,68,.15);
-        border:1px solid #ef4444;
-        color:#ef4444;
-        padding:12px;
-        border-radius:12px;
-        text-align:center;
-        margin:8px 0;
-      `;
+      p.style.cssText = 'background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#ef4444;padding:12px;border-radius:12px;text-align:center;margin:8px 0;';
       p.textContent = '❌ ' + m.content;
-
     } else {
       p.textContent = m.user_id.slice(0, 8) + ': ' + m.content;
     }
@@ -820,43 +802,42 @@ async function loadMessages() {
 
   container.scrollTop = container.scrollHeight;
 }
- {
-  const {data} = await alkawnDB.from('chat_messages')
-    .select('*').order('created_at', {ascending:true}).limit(100);
-  $('messages').replaceChildren();
-  (data || []).forEach(m => {
-    const p = document.createElement('p');
-    p.textContent = m.user_id.slice(0,8) + ': ' + m.content;
-    $('messages').appendChild(p);
-  });
-  $('messages').scrollTop = $('messages').scrollHeight;
-}
 
 async function updateAuth() {
-  const {data} = await alkawnDB.auth.getUser();
+  const { data } = await alkawnDB.auth.getUser();
   currentUser = data.user;
   window.dispatchEvent(new Event('alkawn-auth-ready'));
   $('auth').hidden = !!currentUser;
   $('chat').hidden = !currentUser;
-  $('status').textContent = currentUser ? 'تم تسجيل الدخول.' : 'يرجى تسجيل الدخول أو إنشاء حساب.';
-  if(currentUser) loadMessages();
+  $('status').textContent = currentUser
+    ? 'تم تسجيل الدخول.'
+    : 'يرجى تسجيل الدخول أو إنشاء حساب.';
+
+  if (currentUser) await loadMessages();
 }
 
 $('signup').onclick = async () => {
-  const {error} = await alkawnDB.auth.signUp({
-    email:$('email').value,
-    password:$('password').value
+  const { error } = await alkawnDB.auth.signUp({
+    email: $('email').value,
+    password: $('password').value
   });
-  $('status').textContent = error ? error.message : 'تحقق من بريدك الإلكتروني لتأكيد الحساب.';
+
+  $('status').textContent = error
+    ? error.message
+    : 'تحقق من بريدك الإلكتروني لتأكيد الحساب.';
 };
 
 $('login').onclick = async () => {
-  const {error} = await alkawnDB.auth.signInWithPassword({
-    email:$('email').value,
-    password:$('password').value
+  const { error } = await alkawnDB.auth.signInWithPassword({
+    email: $('email').value,
+    password: $('password').value
   });
-  $('status').textContent = error ? error.message : 'تم تسجيل الدخول بنجاح.';
-  if(!error) {
+
+  $('status').textContent = error
+    ? error.message
+    : 'تم تسجيل الدخول بنجاح.';
+
+  if (!error) {
     await updateAuth();
     $('loginModal').classList.remove('show');
   }
@@ -864,7 +845,7 @@ $('login').onclick = async () => {
 
 $('logout').onclick = async () => {
   await alkawnDB.auth.signOut();
-  updateAuth();
+  await updateAuth();
 };
 
 $('send').onclick = async () => {
