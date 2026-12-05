@@ -767,7 +767,60 @@ const alkawnDB = window.supabase.createClient(
 const $ = id => document.getElementById(id);
 let currentUser = null;
 
+async function 
 async function loadMessages() {
+  const { data, error } = await alkawnDB
+    .from('chat_messages')
+    .select('*')
+    .order('created_at', { ascending: true })
+    .limit(100);
+
+  const container = $('messages');
+  container.replaceChildren();
+
+  if (error) {
+    container.textContent = 'تعذر تحميل الرسائل';
+    console.error(error);
+    return;
+  }
+
+  (data || []).forEach(m => {
+    const p = document.createElement('p');
+
+    if (m.message_type === 'article_approved') {
+      p.style.cssText = `
+        background:rgba(34,197,94,.15);
+        border:1px solid #22c55e;
+        color:#22c55e;
+        padding:12px;
+        border-radius:12px;
+        text-align:center;
+        margin:8px 0;
+      `;
+      p.textContent = '✅ ' + m.content;
+
+    } else if (m.message_type === 'article_rejected') {
+      p.style.cssText = `
+        background:rgba(239,68,68,.15);
+        border:1px solid #ef4444;
+        color:#ef4444;
+        padding:12px;
+        border-radius:12px;
+        text-align:center;
+        margin:8px 0;
+      `;
+      p.textContent = '❌ ' + m.content;
+
+    } else {
+      p.textContent = m.user_id.slice(0, 8) + ': ' + m.content;
+    }
+
+    container.appendChild(p);
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+ {
   const {data} = await alkawnDB.from('chat_messages')
     .select('*').order('created_at', {ascending:true}).limit(100);
   $('messages').replaceChildren();
